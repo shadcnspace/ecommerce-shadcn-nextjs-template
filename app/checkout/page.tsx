@@ -20,7 +20,7 @@ export default function CheckoutPage() {
   const { items, total, itemCount } = useCart()
 
   return (
-    <div className="min-h-screen bg-background pt-24 pb-20">
+    <div className="min-h-screen bg-background pt-12 pb-20">
       <div className="mx-auto max-w-7xl px-4 lg:px-8">
         <div className="mb-12">
           <Link
@@ -81,12 +81,14 @@ export default function CheckoutPage() {
               <div className="custom-scrollbar max-h-[40vh] space-y-6 overflow-y-auto pr-2">
                 {items.map((item) => (
                   <div key={item.id} className="flex gap-4">
-                    <div className="relative size-20 shrink-0 overflow-hidden rounded-xl bg-muted">
-                      <img
-                        src={item.image}
-                        alt={item.name}
-                        className="size-full object-cover"
-                      />
+                    <div className="relative size-20 shrink-0">
+                      <div className="size-full overflow-hidden rounded-xl bg-muted">
+                        <img
+                          src={item.image}
+                          alt={item.name}
+                          className="size-full object-cover"
+                        />
+                      </div>
                       <span className="absolute -top-2 -right-2 flex size-6 items-center justify-center rounded-full bg-primary text-[10px] font-bold text-primary-foreground shadow-sm">
                         {item.quantity}
                       </span>

@@ -1,8 +1,6 @@
 import Header from "@/components/shadcn-space/blocks/hero-01/header"
 import type { NavigationSection } from "@/components/shadcn-space/blocks/hero-01/header"
 import Footer from "@/components/shadcn-space/blocks/footer-01/footer"
-import { CartProvider } from "@/components/cart-context"
-import { AnnouncementBar } from "@/components/announcement-bar"
 
 const navigationData: NavigationSection[] = [
   {
@@ -31,7 +29,6 @@ export default function SiteLayout({
 }>) {
   return (
     <>
-      <AnnouncementBar />
       <Header navigationData={navigationData} />
       <main>{children}</main>
       <Footer />

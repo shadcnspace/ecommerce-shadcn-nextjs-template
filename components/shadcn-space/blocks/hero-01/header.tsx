@@ -56,24 +56,25 @@ const CollaborateButton = ({ className }: { className?: string }) => (
   </Link>
 )
 
-const AuthButtons = ({ 
+const AuthButtons = ({
   className,
-  onCartClick 
-}: { 
-  className?: string;
-  onCartClick: () => void;
+  onCartClick,
+}: {
+  className?: string
+  onCartClick: () => void
 }) => {
   const { itemCount } = useCart()
   const { wishlistCount } = useWishlist()
-  
+
   return (
-    <div className={cn("flex items-center gap-2", className)}>
+    <div className={cn("flex items-center gap-1.5 xl:gap-2", className)}>
       <Link href="/faq">
         <Button
           variant="ghost"
           size="icon"
-          className="size-10 rounded-full hover:bg-muted cursor-pointer"
-          title="FAQ"
+          className="size-10 cursor-pointer rounded-full hover:bg-muted"
+          title="Help & FAQ"
+          aria-label="Help & FAQ"
         >
           <HelpCircle className="size-4" />
         </Button>
@@ -81,7 +82,7 @@ const AuthButtons = ({
       <Link href="/login">
         <Button
           variant="ghost"
-          className="hidden h-10 cursor-pointer rounded-full px-6 text-sm font-medium hover:bg-muted sm:flex"
+          className="hidden h-10 cursor-pointer rounded-full px-4 text-sm font-medium hover:bg-muted sm:flex xl:px-5"
         >
           Login
         </Button>
@@ -91,11 +92,13 @@ const AuthButtons = ({
         <Button
           variant="outline"
           size="icon"
-          className="relative size-10 rounded-full border-border/40 bg-background/60 shadow-sm backdrop-blur-md cursor-pointer"
+          className="relative size-10 cursor-pointer rounded-full border-border/40 bg-background/60 shadow-sm backdrop-blur-md"
+          title="Wishlist"
+          aria-label="Wishlist"
         >
           <Heart className="size-4" />
           {wishlistCount > 0 && (
-            <span className="absolute -right-1 -top-1 flex size-4 items-center justify-center rounded-full bg-primary text-[10px] font-bold text-primary-foreground">
+            <span className="absolute -top-1 -right-1 flex size-4 items-center justify-center rounded-full bg-primary text-[10px] font-bold text-primary-foreground">
               {wishlistCount}
             </span>
           )}
@@ -104,12 +107,14 @@ const AuthButtons = ({
       <Button
         variant="outline"
         size="icon"
-        className="relative size-10 rounded-full border-border/40 bg-background/60 shadow-sm backdrop-blur-md cursor-pointer"
+        className="relative size-10 cursor-pointer rounded-full border-border/40 bg-background/60 shadow-sm backdrop-blur-md"
         onClick={onCartClick}
+        title="Shopping Bag"
+        aria-label="Shopping Bag"
       >
         <ShoppingBag className="size-4" />
         {itemCount > 0 && (
-          <span className="absolute -right-1 -top-1 flex size-4 items-center justify-center rounded-full bg-primary text-[10px] font-bold text-primary-foreground">
+          <span className="absolute -top-1 -right-1 flex size-4 items-center justify-center rounded-full bg-primary text-[10px] font-bold text-primary-foreground">
             {itemCount}
           </span>
         )}
@@ -123,13 +128,15 @@ const Header = ({ navigationData, className }: HeaderProps) => {
   const [isOpen, setIsOpen] = useState(false)
   const [isCartOpen, setIsCartOpen] = useState(false)
   const pathname = usePathname()
+  const { itemCount } = useCart()
+  const { wishlistCount } = useWishlist()
 
   const handleScroll = useCallback(() => {
     setSticky(window.scrollY >= 50)
   }, [])
 
   const handleResize = useCallback(() => {
-    if (window.innerWidth >= 768) setIsOpen(false)
+    if (window.innerWidth >= 1024) setIsOpen(false)
   }, [])
 
   useEffect(() => {
@@ -155,39 +162,43 @@ const Header = ({ navigationData, className }: HeaderProps) => {
         viewport={{ once: true }}
         transition={{ duration: 0.7, ease: "easeInOut" }}
         className={cn(
-          "sticky inset-x-0 top-0 z-50 flex h-20 items-center justify-center px-4",
+          "sticky inset-x-0 top-0 z-50 flex h-20 items-center justify-center px-4 sm:px-6",
           className
         )}
       >
         <div
           className={cn(
-            "mx-auto flex h-fit w-full max-w-7xl items-center justify-between gap-3.5 transition-all duration-500 lg:gap-6",
+            "mx-auto flex h-fit w-full max-w-7xl items-center justify-between gap-3 transition-all duration-500 lg:gap-4",
             sticky
-              ? "rounded-full border border-border/40 bg-background/60 px-3 py-2.5 shadow-2xl shadow-primary/5 backdrop-blur-lg"
+              ? "rounded-full border border-border/40 bg-background/60 px-3 py-2.5 shadow-2xl shadow-primary/5 backdrop-blur-lg sm:px-4"
               : "border-transparent bg-transparent"
           )}
         >
-          {/* Logo */}
-          <div>
-            <Link href="/">
-              <Logo className="gap-3" />
+          {/* LEFT: NOVA Logo */}
+          <div className="shrink-0">
+            <Link href="/" className="block">
+              <Logo className="gap-2.5 sm:gap-3" />
             </Link>
           </div>
 
-          {/* Desktop Navigation */}
-          <div className="hidden lg:block">
-            <NavigationMenu className="relative rounded-full border border-border/40 bg-muted/30 p-1 backdrop-blur-md">
-              <NavigationMenuList className="relative flex gap-1">
-                {navigationData.map((navItem) => {
-                  const active = isNavItemActive(navItem.href)
-                  return (
-                    <NavigationMenuItem key={navItem.title} className="relative">
-                      <Link href={navItem.href} passHref legacyBehavior>
+          {/* RIGHT: Desktop Navigation + Utility & Shopping Actions */}
+          <div className="flex items-center gap-3 xl:gap-4">
+            <div className="hidden lg:block">
+              <NavigationMenu className="relative rounded-full border border-border/40 bg-muted/30 p-1 backdrop-blur-md">
+                <NavigationMenuList className="relative flex gap-0.5 xl:gap-1">
+                  {navigationData.map((navItem) => {
+                    const active = isNavItemActive(navItem.href)
+                    return (
+                      <NavigationMenuItem
+                        key={navItem.title}
+                        className="relative"
+                      >
                         <NavigationMenuLink
+                          render={<Link href={navItem.href} />}
                           className={cn(
-                            "relative z-10 block rounded-full px-5 py-2 text-sm font-medium tracking-wide transition-colors duration-300",
+                            "relative z-10 block rounded-full px-3.5 py-1.5 text-sm font-medium tracking-wide transition-colors duration-300 hover:bg-transparent focus:bg-transparent xl:px-5 xl:py-2",
                             active
-                              ? "text-foreground"
+                              ? "text-primary-foreground hover:text-primary-foreground focus:text-primary-foreground"
                               : "text-muted-foreground hover:text-foreground"
                           )}
                         >
@@ -195,7 +206,7 @@ const Header = ({ navigationData, className }: HeaderProps) => {
                           {active && (
                             <motion.div
                               layoutId="active-nav"
-                              className="absolute inset-0 z-[-1] rounded-full bg-background shadow-sm outline outline-border"
+                              className="absolute inset-0 z-[-1] rounded-full bg-primary shadow-sm"
                               transition={{
                                 type: "spring",
                                 bounce: 0.2,
@@ -204,35 +215,63 @@ const Header = ({ navigationData, className }: HeaderProps) => {
                             />
                           )}
                         </NavigationMenuLink>
-                      </Link>
-                    </NavigationMenuItem>
-                  )
-                })}
-              </NavigationMenuList>
-            </NavigationMenu>
-          </div>
+                      </NavigationMenuItem>
+                    )
+                  })}
+                </NavigationMenuList>
+              </NavigationMenu>
+            </div>
 
-          {/* Desktop CTA */}
-          <div className="flex gap-4">
-            <AuthButtons 
+            <AuthButtons
               onCartClick={() => setIsCartOpen(true)}
-              className="hidden lg:flex" 
+              className="hidden lg:flex"
             />
 
-            <div className="lg:hidden flex items-center gap-2">
+            {/* Mobile & Tablet Quick Shopping Actions + Menu Trigger */}
+            <div className="flex items-center gap-1.5 sm:gap-2 lg:hidden">
+              <Link href="/faq" className="hidden sm:block">
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="size-10 cursor-pointer rounded-full hover:bg-muted"
+                  aria-label="Help & FAQ"
+                >
+                  <HelpCircle className="size-4" />
+                </Button>
+              </Link>
+              <Link href="/wishlist">
+                <Button
+                  variant="outline"
+                  size="icon"
+                  className="relative size-10 cursor-pointer rounded-full border-border/40 bg-background/60 shadow-sm backdrop-blur-md"
+                  aria-label="Wishlist"
+                >
+                  <Heart className="size-4" />
+                  {wishlistCount > 0 && (
+                    <span className="absolute -top-1 -right-1 flex size-4 items-center justify-center rounded-full bg-primary text-[10px] font-bold text-primary-foreground">
+                      {wishlistCount}
+                    </span>
+                  )}
+                </Button>
+              </Link>
               <Button
                 variant="outline"
                 size="icon"
-                className="size-10 rounded-full border-border/40 bg-background/60 shadow-sm backdrop-blur-md"
+                className="relative size-10 cursor-pointer rounded-full border-border/40 bg-background/60 shadow-sm backdrop-blur-md"
                 onClick={() => setIsCartOpen(true)}
+                aria-label="Shopping Bag"
               >
                 <ShoppingBag className="size-4" />
-                <span className="sr-only">Cart</span>
+                {itemCount > 0 && (
+                  <span className="absolute -top-1 -right-1 flex size-4 items-center justify-center rounded-full bg-primary text-[10px] font-bold text-primary-foreground">
+                    {itemCount}
+                  </span>
+                )}
               </Button>
               <Sheet open={isOpen} onOpenChange={setIsOpen}>
-                <SheetTrigger id="mobile-menu-trigger">
-                  <span className="block rounded-full border border-border p-2 bg-background/60 backdrop-blur-md">
-                    <Menu width={20} height={20} />
+                <SheetTrigger id="mobile-menu-trigger" aria-label="Open menu">
+                  <span className="flex size-10 items-center justify-center rounded-full border border-border/40 bg-background/60 shadow-sm backdrop-blur-md">
+                    <Menu width={18} height={18} />
                     <span className="sr-only">Menu</span>
                   </span>
                 </SheetTrigger>
@@ -243,10 +282,10 @@ const Header = ({ navigationData, className }: HeaderProps) => {
                   className="w-full border-l-0 p-0 sm:w-96"
                 >
                   <div className="flex items-center justify-between p-6">
-                    <Link href="/">
+                    <Link href="/" onClick={() => setIsOpen(false)}>
                       <Logo className="gap-2" />
                     </Link>
-                    <SheetClose id="mobile-menu-close">
+                    <SheetClose id="mobile-menu-close" aria-label="Close menu">
                       <span className="block rounded-full border border-border p-2.5">
                         <X width={16} height={16} />
                       </span>
@@ -263,37 +302,53 @@ const Header = ({ navigationData, className }: HeaderProps) => {
                         <NavigationMenuList className="flex flex-col items-start gap-3">
                           {navigationData.map((item) => (
                             <NavigationMenuItem key={item.title}>
-                              <Link href={item.href} passHref legacyBehavior>
-                                <NavigationMenuLink
-                                  onClick={() => setIsOpen(false)}
+                              <NavigationMenuLink
+                                render={<Link href={item.href} />}
+                                onClick={() => setIsOpen(false)}
+                                className={cn(
+                                  "group/nav flex items-center p-0 text-2xl font-semibold tracking-tight transition-all hover:bg-transparent focus:bg-transparent data-active:bg-transparent data-[state=open]:bg-transparent",
+                                  isNavItemActive(item.href)
+                                    ? "text-primary"
+                                    : "text-muted-foreground hover:translate-x-2 hover:text-foreground"
+                                )}
+                              >
+                                <div
                                   className={cn(
-                                    "group/nav flex items-center p-0 text-2xl font-semibold tracking-tight transition-all hover:bg-transparent focus:bg-transparent data-[active]:bg-transparent data-[state=open]:bg-transparent",
+                                    "h-0.5 overflow-hidden bg-primary transition-all duration-300",
                                     isNavItemActive(item.href)
-                                      ? "text-primary"
-                                      : "text-muted-foreground hover:translate-x-2 hover:text-foreground"
+                                      ? "mr-2 w-4 opacity-100"
+                                      : "w-0 opacity-0 group-hover/nav:mr-2 group-hover/nav:w-4 group-hover/nav:opacity-100"
                                   )}
-                                >
-                                  <div
-                                    className={cn(
-                                      "h-0.5 overflow-hidden bg-primary transition-all duration-300",
-                                      isNavItemActive(item.href)
-                                        ? "mr-2 w-4 opacity-100"
-                                        : "w-0 opacity-0 group-hover/nav:mr-2 group-hover/nav:w-4 group-hover/nav:opacity-100"
-                                    )}
-                                  />
-                                  {item.title}
-                                </NavigationMenuLink>
-                              </Link>
+                                />
+                                {item.title}
+                              </NavigationMenuLink>
                             </NavigationMenuItem>
                           ))}
                         </NavigationMenuList>
                       </NavigationMenu>
 
-                      <div className="w-fit">
-                        <AuthButtons onCartClick={() => {
-                          setIsOpen(false)
-                          setIsCartOpen(true)
-                        }} />
+                      <div className="flex flex-wrap items-center gap-2 pt-2">
+                        <Link href="/login" onClick={() => setIsOpen(false)}>
+                          <Button
+                            variant="outline"
+                            className="h-10 cursor-pointer rounded-full px-5 text-sm font-medium"
+                          >
+                            Login
+                          </Button>
+                        </Link>
+                        <Link href="/faq" onClick={() => setIsOpen(false)}>
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            className="size-10 cursor-pointer rounded-full"
+                            aria-label="Help & FAQ"
+                          >
+                            <HelpCircle className="size-4" />
+                          </Button>
+                        </Link>
+                        <div onClick={() => setIsOpen(false)}>
+                          <CollaborateButton />
+                        </div>
                       </div>
                     </div>
 

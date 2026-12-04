@@ -1,24 +1,111 @@
 "use client"
 
 import * as React from "react"
-import { ThemeProvider as NextThemesProvider, useTheme } from "next-themes"
+
+type Theme = "light" | "dark" | "system"
+type ResolvedTheme = "light" | "dark"
+
+type ThemeContextValue = {
+  theme: Theme
+  resolvedTheme: ResolvedTheme
+  setTheme: (theme: Theme) => void
+}
+
+const ThemeContext = React.createContext<ThemeContextValue>({
+  theme: "system",
+  resolvedTheme: "light",
+  setTheme: () => {},
+})
+
+const STORAGE_KEY = "theme"
+
+function getSystemTheme(): ResolvedTheme {
+  if (typeof window === "undefined") return "light"
+  return window.matchMedia("(prefers-color-scheme: dark)").matches
+    ? "dark"
+    : "light"
+}
+
+function applyThemeClass(resolved: ResolvedTheme) {
+  const root = document.documentElement
+  root.classList.remove("light", "dark")
+  root.classList.add(resolved)
+  root.style.colorScheme = resolved
+}
 
 function ThemeProvider({
   children,
-  ...props
-}: React.ComponentProps<typeof NextThemesProvider>) {
+  defaultTheme = "system",
+}: {
+  children: React.ReactNode
+  defaultTheme?: Theme
+  attribute?: string
+  enableSystem?: boolean
+  disableTransitionOnChange?: boolean
+}) {
+  const [theme, setThemeState] = React.useState<Theme>(defaultTheme)
+  const [resolvedTheme, setResolvedTheme] =
+    React.useState<ResolvedTheme>("light")
+
+  React.useEffect(() => {
+    let stored: Theme = defaultTheme
+    try {
+      const item = localStorage.getItem(STORAGE_KEY)
+      if (item === "light" || item === "dark" || item === "system") {
+        stored = item
+      }
+    } catch {
+      // Ignore storage access errors
+    }
+
+    setThemeState(stored)
+    const initialResolved = stored === "system" ? getSystemTheme() : stored
+    setResolvedTheme(initialResolved)
+    applyThemeClass(initialResolved)
+
+    const media = window.matchMedia("(prefers-color-scheme: dark)")
+    const onMediaChange = () => {
+      setThemeState((current) => {
+        if (current === "system") {
+          const next = getSystemTheme()
+          setResolvedTheme(next)
+          applyThemeClass(next)
+        }
+        return current
+      })
+    }
+
+    media.addEventListener("change", onMediaChange)
+    return () => media.removeEventListener("change", onMediaChange)
+  }, [defaultTheme])
+
+  const setTheme = React.useCallback((next: Theme) => {
+    setThemeState(next)
+    try {
+      localStorage.setItem(STORAGE_KEY, next)
+    } catch {
+      // Ignore storage access errors
+    }
+    const resolved = next === "system" ? getSystemTheme() : next
+    setResolvedTheme(resolved)
+    applyThemeClass(resolved)
+  }, [])
+
+  const value = React.useMemo(
+    () => ({ theme, resolvedTheme, setTheme }),
+    [theme, resolvedTheme, setTheme]
+  )
+
   return (
-    <NextThemesProvider
-      attribute="class"
-      defaultTheme="system"
-      enableSystem
-      disableTransitionOnChange
-      {...props}
-    >
+    <ThemeContext.Provider value={value}>
       <ThemeHotkey />
       {children}
-    </NextThemesProvider>
+    </ThemeContext.Provider>
   )
+}
+
+function useTheme() {
+  return React.useContext(ThemeContext)
 }
 
 function isTypingTarget(target: EventTarget | null) {
@@ -47,7 +134,7 @@ function ThemeHotkey() {
         return
       }
 
-      if (event.key.toLowerCase() !== "d") {
+      if (!event.key || event.key.toLowerCase() !== "d") {
         return
       }
 
@@ -68,4 +155,4 @@ function ThemeHotkey() {
   return null
 }
 
-export { ThemeProvider }
+export { ThemeProvider, useTheme }

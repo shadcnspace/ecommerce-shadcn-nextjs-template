@@ -68,8 +68,8 @@ export default function ProductListing({
 }: ProductListingProps) {
   return (
     <section className="py-12 md:py-16">
-      <div className="mx-auto flex max-w-7xl flex-col gap-8 px-4 md:px-8 lg:px-16">
-        <div className="flex items-center justify-between">
+      <div className="mx-auto flex max-w-7xl flex-col gap-8 px-4 sm:px-6">
+        <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="flex flex-col gap-1">
             <h2 className="text-2xl font-semibold text-foreground">{title}</h2>
             <p className="text-base text-muted-foreground">{description}</p>

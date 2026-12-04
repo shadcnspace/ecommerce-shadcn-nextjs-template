@@ -53,7 +53,7 @@ const ProductCategory = ({
 
   return (
     <section ref={sectionRef} className="overflow-hidden bg-background py-12">
-      <div className="mx-auto max-w-7xl px-4 md:px-8 lg:px-16">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6">
         <div className="flex flex-col items-center gap-6">
           <div className="flex w-full flex-col items-center gap-5 text-center">
             {/* Centered Filters */}

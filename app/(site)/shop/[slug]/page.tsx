@@ -147,11 +147,11 @@ export default async function ProductDetailPage({ params }: Props) {
 
   return (
     <main className="bg-background">
-      <div className="pt-20">
+      <div className="pt-2">
         <ProductOverview product={overviewData} />
 
         {/* Bespoke Reviews Section */}
-        <section className="bg-muted/30 px-4 py-24 sm:px-6 lg:px-16">
+        <section className="bg-muted/30 px-4 py-24 sm:px-6">
           <div className="mx-auto max-w-7xl">
             <div className="mb-16 flex flex-col items-end justify-between gap-6 md:flex-row">
               <div className="space-y-4 text-center md:text-left">
@@ -232,7 +232,7 @@ export default async function ProductDetailPage({ params }: Props) {
           />
         </div>
         {/* Cinematic Lifestyle Showcase */}
-        <section className="overflow-hidden px-4 py-24">
+        <section className="overflow-hidden px-4 py-24 sm:px-6">
           <div className="mx-auto max-w-7xl">
             <div className="group relative aspect-[21/9] overflow-hidden rounded-[2rem]">
               <img

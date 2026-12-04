@@ -11,7 +11,7 @@ export interface BrandList {
 function BrandSlider({ brandList }: { brandList: BrandList[] }) {
   return (
     <section>
-      <div className="py-6 md:py-10">
+      <div className="pt-2 pb-6 md:pt-4 md:pb-8">
         <div className="mx-auto max-w-7xl">
           <motion.div
             initial={{ opacity: 0, y: 32 }}

@@ -55,28 +55,30 @@ export default function ShopPage() {
   return (
     <main className="bg-background">
       {/* Shop Hero */}
-      <section className="relative flex h-[40vh] items-center justify-center overflow-hidden pt-20">
-        <div className="absolute inset-0 z-0">
-          <img
-            src="/assets/shop/hero.png"
-            alt="Shop Hero"
-            className="h-full w-full object-cover brightness-75"
-          />
-        </div>
-        <div className="relative z-10 text-center text-white">
-          <h1 className="mb-2 text-4xl font-medium tracking-tight md:text-6xl">
-            The <span className={instrumentSerif.className}>Autumn</span>{" "}
-            Collection
-          </h1>
-          <p className="text-lg opacity-90">
-            Curated essentials for the modern lifestyle.
-          </p>
+      <section className="mx-auto max-w-7xl px-4 pt-4 sm:px-6">
+        <div className="relative flex min-h-[280px] items-center justify-center overflow-hidden rounded-3xl px-4 py-16 sm:min-h-[340px]">
+          <div className="absolute inset-0 z-0">
+            <img
+              src="/assets/shop/hero.png"
+              alt="Shop Hero"
+              className="h-full w-full object-cover brightness-75"
+            />
+          </div>
+          <div className="relative z-10 text-center text-white">
+            <h1 className="mb-2 text-4xl font-medium tracking-tight md:text-6xl">
+              The <span className={instrumentSerif.className}>Autumn</span>{" "}
+              Collection
+            </h1>
+            <p className="text-lg opacity-90">
+              Curated essentials for the modern lifestyle.
+            </p>
+          </div>
         </div>
       </section>
 
       {/* Brand Benefits Bar */}
-      <section className="border-y border-border/50 bg-muted/20">
-        <div className="mx-auto grid max-w-7xl grid-cols-1 gap-8 px-4 py-8 md:grid-cols-3">
+      <section className="mt-8 border-y border-border/50 bg-muted/20">
+        <div className="mx-auto grid max-w-7xl grid-cols-1 gap-8 px-4 py-8 sm:px-6 md:grid-cols-3">
           <div className="flex items-center justify-center gap-4">
             <Truck className="size-5 text-primary" />
             <p className="text-sm font-medium">Free Global Shipping</p>
@@ -114,9 +116,9 @@ export default function ShopPage() {
         />
       </div>
       {/* Bespoke Style Guide Section */}
-      <section className="mx-auto max-w-7xl px-4 py-24 sm:px-6 lg:px-16">
-        <div className="grid items-center gap-16 overflow-hidden rounded-3xl bg-muted/30 lg:grid-cols-2">
-          <div className="space-y-8 p-12 lg:p-20">
+      <section className="mx-auto max-w-7xl px-4 py-24 sm:px-6">
+        <div className="grid items-center gap-10 overflow-hidden rounded-3xl bg-muted/30 lg:grid-cols-2 lg:gap-16">
+          <div className="space-y-8 p-6 sm:p-12 lg:p-20">
             <div className="space-y-4">
               <h2 className="text-4xl font-medium tracking-tight md:text-5xl">
                 Curated <span className={instrumentSerif.className}>Style</span>{" "}

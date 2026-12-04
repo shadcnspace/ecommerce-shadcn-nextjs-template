@@ -11,7 +11,7 @@ const Testimonials = () => {
 
   return (
     <section ref={sectionRef} className="py-10">
-      <div className="mx-auto max-w-7xl px-4 xl:px-16">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6">
         <div className="flex flex-col items-center gap-12 self-stretch">
           {/* Heading */}
           <motion.div
@@ -101,10 +101,8 @@ const Testimonials = () => {
                   </div>
                   <img
                     src="/assets/avatars/user-1.png"
-                    alt="background-img"
-                    width={"100%"}
-                    height={220}
-                    className="rounded-lg object-cover"
+                    alt="Customer portrait"
+                    className="h-55 w-full rounded-lg object-cover"
                   />
                 </CardContent>
               </Card>

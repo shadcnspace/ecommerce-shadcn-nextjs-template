@@ -10,8 +10,8 @@ import { cn } from "@/lib/utils"
 export default function Newsletter() {
   return (
     <section>
-      <div className="mx-auto max-w-7xl px-4 py-8 md:px-6 md:py-20 lg:px-8">
-        <div className="relative overflow-hidden bg-teal-400/20 py-24">
+      <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 md:py-20">
+        <div className="relative overflow-hidden rounded-3xl bg-teal-400/20 px-4 py-16 sm:px-8 sm:py-24">
           <img
             src="https://images.shadcnspace.com/assets/svgs/newsletter-flake.svg"
             alt="newsletter-flake"

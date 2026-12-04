@@ -43,7 +43,7 @@ export default function WishlistPage() {
   }
 
   return (
-    <div className="bg-background min-h-screen pt-24 pb-20">
+    <div className="bg-background min-h-screen pt-10 pb-20">
       <div className="mx-auto max-w-7xl px-4 lg:px-8">
         <div className="mb-12 flex flex-col gap-4">
           <Link 

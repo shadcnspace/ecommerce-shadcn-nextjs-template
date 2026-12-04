@@ -48,28 +48,30 @@ export default function AboutPage() {
   return (
     <main className="bg-background">
       {/* Hero Section - Brand Story */}
-      <section className="relative flex h-[40vh] items-center justify-center overflow-hidden pt-20">
-        <div className="absolute inset-0 z-0">
-          <img
-            src="/assets/about/hero.png"
-            alt="Nova Store Brand Story"
-            className="h-full w-full object-cover brightness-50"
-          />
-        </div>
-        <div className="relative z-10 max-w-4xl px-4 text-center text-white">
-          <h1 className="mb-6 text-5xl font-medium tracking-tight md:text-7xl">
-            Redefining{" "}
-            <span className={instrumentSerif.className}>Modern Luxury</span>
-          </h1>
-          <p className="mx-auto max-w-2xl text-xl font-light opacity-90 md:text-2xl">
-            Nova Store was founded on a simple principle: high-quality
-            essentials shouldn't be complicated.
-          </p>
+      <section className="mx-auto max-w-7xl px-4 pt-4 sm:px-6">
+        <div className="relative flex min-h-[280px] items-center justify-center overflow-hidden rounded-3xl py-16 sm:min-h-[340px]">
+          <div className="absolute inset-0 z-0">
+            <img
+              src="/assets/about/hero.png"
+              alt="Nova Store Brand Story"
+              className="h-full w-full object-cover brightness-50"
+            />
+          </div>
+          <div className="relative z-10 max-w-4xl px-4 text-center text-white">
+            <h1 className="mb-6 text-5xl font-medium tracking-tight md:text-7xl">
+              Redefining{" "}
+              <span className={instrumentSerif.className}>Modern Luxury</span>
+            </h1>
+            <p className="mx-auto max-w-2xl text-xl font-light opacity-90 md:text-2xl">
+              Nova Store was founded on a simple principle: high-quality
+              essentials shouldn&apos;t be complicated.
+            </p>
+          </div>
         </div>
       </section>
 
       {/* Mission Section */}
-      <section className="mx-auto max-w-7xl px-4 py-24 sm:px-6 lg:px-16">
+      <section className="mx-auto max-w-7xl px-4 py-24 sm:px-6">
         <div className="grid items-center gap-16 md:grid-cols-2">
           <div className="space-y-6">
             <h2 className="text-4xl font-medium tracking-tight text-foreground">
@@ -99,7 +101,7 @@ export default function AboutPage() {
       </section>
 
       {/* Values Section */}
-      <section className="bg-muted/30 px-4 py-24 sm:px-6 lg:px-16">
+      <section className="bg-muted/30 px-4 py-24 sm:px-6">
         <div className="mx-auto max-w-7xl">
           <div className="mx-auto mb-16 max-w-2xl text-center">
             <h2 className="mb-4 text-3xl font-medium tracking-tight">

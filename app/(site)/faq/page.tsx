@@ -80,7 +80,7 @@ const FAQ_CATEGORIES = [
 
 export default function FAQPage() {
   return (
-    <div className="min-h-screen bg-background pt-24 pb-32">
+    <div className="min-h-screen bg-background pt-10 pb-24">
       <div className="mx-auto max-w-5xl px-4 lg:px-8">
         {/* Header */}
         <div className="mb-20 space-y-4 text-center">

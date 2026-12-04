@@ -103,17 +103,18 @@ const Navbar = () => {
                 <NavigationMenuList className="flex gap-0">
                   {navigationData.map((navItem) => (
                     <NavigationMenuItem key={navItem.title}>
-                      <Link href={navItem.href} passHref legacyBehavior>
-                        <NavigationMenuLink className="rounded-full px-2 py-2 text-sm font-medium tracking-normal text-muted-foreground outline outline-transparent transition hover:bg-background hover:text-foreground hover:shadow-xs hover:outline-border lg:px-4">
-                          {navItem.title}
-                        </NavigationMenuLink>
-                      </Link>
+                      <NavigationMenuLink
+                        render={<Link href={navItem.href} />}
+                        className="rounded-full px-2 py-2 text-sm font-medium tracking-normal text-muted-foreground outline outline-transparent transition hover:bg-background hover:text-foreground hover:shadow-xs hover:outline-border lg:px-4"
+                      >
+                        {navItem.title}
+                      </NavigationMenuLink>
                     </NavigationMenuItem>
                   ))}
                 </NavigationMenuList>
               </NavigationMenu>
             </div>
-            
+
             <div className="flex items-center gap-2">
               <CollaborateButton className="hidden lg:flex" />
               <Button
@@ -129,7 +130,7 @@ const Navbar = () => {
                   </span>
                 )}
               </Button>
-              
+
               <div className="lg:hidden">
                 <DropdownMenu open={isOpen} onOpenChange={setIsOpen}>
                   <DropdownMenuTrigger className="flex cursor-pointer items-center justify-center rounded-full border border-border bg-background p-2 transition-colors outline-none">

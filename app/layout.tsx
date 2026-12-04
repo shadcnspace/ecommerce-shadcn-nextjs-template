@@ -44,7 +44,7 @@ export default function RootLayout({
         inter.variable
       )}
     >
-      <body>
+      <body suppressHydrationWarning>
         <ThemeProvider>
           <CartProvider>
             <WishlistProvider>{children}</WishlistProvider>

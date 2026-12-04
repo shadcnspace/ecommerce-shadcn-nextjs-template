@@ -1,11 +1,13 @@
 "use client";
 
 import * as React from "react";
+import { useRouter } from "next/navigation";
 import { cn } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
-import { Heart, Minus, Plus, Star } from "lucide-react";
+import { Heart, LayoutGrid, Minus, Plus, Star } from "lucide-react";
+import { motion, AnimatePresence } from "motion/react";
 import { toast } from "sonner";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { useCart } from "@/components/cart-context";
@@ -53,8 +55,23 @@ export default function ProductOverview({
     } = product;
     const [quantity, setQuantity] = React.useState(1);
     const [selectedSize, setSelectedSize] = React.useState(sizes.find(s => !s.outOfStock) || sizes[0]);
+    const [selectedImageIndex, setSelectedImageIndex] = React.useState<number | null>(null);
     const { addItem } = useCart();
     const { toggleWishlist, isInWishlist } = useWishlist();
+    const router = useRouter();
+
+    const galleryImages = React.useMemo(() => {
+        const items = [{ src: images.main, label: "Main view" }];
+        images.details.forEach((src, index) => {
+            items.push({
+                src,
+                label: index === 0 ? "Detail view" : index === 1 ? "Studio view" : `View ${index + 2}`,
+            });
+        });
+        return items;
+    }, [images]);
+
+    const activeImage = selectedImageIndex !== null ? galleryImages[selectedImageIndex] : null;
 
     const currentOriginalPrice = selectedSize.price;
 
@@ -83,6 +100,17 @@ export default function ProductOverview({
         });
     };
 
+    const handleBuyNow = () => {
+        addItem({
+            id: title,
+            name: title,
+            price: currentOriginalPrice * (1 - (discount || 0) / 100),
+            image: images.main,
+            quantity: quantity,
+        });
+        router.push("/checkout");
+    };
+
     const discountedPrice = React.useMemo(() => {
         if (discount !== undefined) {
             return currentOriginalPrice * (1 - discount / 100);
@@ -92,52 +120,173 @@ export default function ProductOverview({
 
     return (
         <section className="w-full bg-background">
-            <div className="mx-auto max-w-7xl px-4 py-16 lg:px-12 lg:py-24 xl:px-16">
+            <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:py-10">
                 <div className="grid grid-cols-1 items-start justify-center gap-6 lg:grid-cols-12">
                     {/* Image Gallery */}
                     <div className="lg:col-span-7">
-                        {/* Desktop: Original Layout */}
-                        <div className="hidden md:flex flex-col gap-6 md:flex-row h-full">
-                            {/* Main Image */}
-                            <div className="bg-muted aspect-3/4 flex-1 overflow-hidden rounded-xl md:aspect-auto">
-                                <img
-                                    src={images.main}
-                                    alt={title}
-                                    className="size-full object-cover"
-                                />
-                            </div>
-                            {/* Side Images */}
-                            <div className="flex w-[270px] flex-col gap-6">
-                                {images.details.slice(0, 2).map((img, idx) => (
-                                    <div
-                                        key={idx}
-                                        className="bg-muted flex-1 overflow-hidden rounded-lg"
-                                    >
-                                        <img
-                                            src={img}
-                                            alt={`${title} detail ${idx + 1}`}
-                                            className="size-full object-cover"
-                                        />
-                                    </div>
-                                ))}
+                        {/* Desktop: Bento Grid <-> Single Focused Photo with Circular Transition */}
+                        <div className="hidden md:block">
+                            <div className="relative h-130 lg:h-145 w-full overflow-hidden rounded-xl">
+                                <AnimatePresence mode="wait">
+                                    {activeImage ? (
+                                        <motion.div
+                                            key={`single-${selectedImageIndex}`}
+                                            initial={{ opacity: 0, scale: 0.9, clipPath: "circle(0% at 50% 50%)" }}
+                                            animate={{ opacity: 1, scale: 1, clipPath: "circle(150% at 50% 50%)" }}
+                                            exit={{ opacity: 0, scale: 0.9, clipPath: "circle(0% at 50% 50%)" }}
+                                            transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+                                            className="bg-muted relative h-full w-full overflow-hidden rounded-xl"
+                                        >
+                                            <img
+                                                src={activeImage.src}
+                                                alt={`${title} - ${activeImage.label}`}
+                                                className="size-full object-cover"
+                                            />
+                                            <button
+                                                type="button"
+                                                onClick={() => setSelectedImageIndex(null)}
+                                                className="bg-background/85 text-foreground hover:bg-background border-border/50 absolute top-4 right-4 inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-medium shadow-sm backdrop-blur-md transition-colors"
+                                            >
+                                                <LayoutGrid className="size-3.5" />
+                                                All views
+                                            </button>
+                                        </motion.div>
+                                    ) : (
+                                        <motion.div
+                                            key="bento-grid"
+                                            initial={{ opacity: 0, scale: 0.92, clipPath: "circle(0% at 50% 50%)" }}
+                                            animate={{ opacity: 1, scale: 1, clipPath: "circle(150% at 50% 50%)" }}
+                                            exit={{ opacity: 0, scale: 0.88, clipPath: "circle(0% at 50% 50%)" }}
+                                            transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+                                            className="flex h-full flex-col gap-6 md:flex-row"
+                                        >
+                                            {/* Main Image */}
+                                            <div className="bg-muted flex-1 overflow-hidden rounded-xl">
+                                                <img
+                                                    src={images.main}
+                                                    alt={title}
+                                                    className="size-full object-cover"
+                                                />
+                                            </div>
+                                            {/* Side Images */}
+                                            {images.details.length > 0 && (
+                                                <div className="flex w-60 lg:w-67.5 flex-col gap-6">
+                                                    {images.details.slice(0, 2).map((img, idx) => (
+                                                        <div
+                                                            key={idx}
+                                                            onClick={() => setSelectedImageIndex(idx + 1)}
+                                                            className="bg-muted flex-1 cursor-pointer overflow-hidden rounded-lg transition-opacity hover:opacity-90"
+                                                        >
+                                                            <img
+                                                                src={img}
+                                                                alt={`${title} detail ${idx + 1}`}
+                                                                className="size-full object-cover"
+                                                            />
+                                                        </div>
+                                                    ))}
+                                                </div>
+                                            )}
+                                        </motion.div>
+                                    )}
+                                </AnimatePresence>
                             </div>
                         </div>
 
-                        {/* Mobile: Unified Slider (Below md breakpoint) */}
-                        <div className="scrollbar-hide flex gap-4 overflow-x-auto pb-4 md:hidden">
-                            {[images.main, ...images.details].map((img, idx) => (
-                                <div
-                                    key={idx}
-                                    className="bg-muted aspect-[3/4] w-[280px] shrink-0 overflow-hidden rounded-xl sm:w-[350px]"
-                                >
-                                    <img
-                                        src={img}
-                                        alt={`${title} image ${idx + 1}`}
-                                        className="size-full object-cover"
-                                    />
+                        {/* Mobile: Focused Photo or Unified Slider (Below md breakpoint) */}
+                        <div className="md:hidden">
+                            {activeImage ? (
+                                <div className="relative aspect-3/4 w-full overflow-hidden rounded-xl bg-muted">
+                                    <AnimatePresence mode="wait">
+                                        <motion.div
+                                            key={`mobile-single-${selectedImageIndex}`}
+                                            initial={{ opacity: 0, scale: 0.9, clipPath: "circle(0% at 50% 50%)" }}
+                                            animate={{ opacity: 1, scale: 1, clipPath: "circle(150% at 50% 50%)" }}
+                                            exit={{ opacity: 0, scale: 0.9, clipPath: "circle(0% at 50% 50%)" }}
+                                            transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+                                            className="size-full"
+                                        >
+                                            <img
+                                                src={activeImage.src}
+                                                alt={`${title} - ${activeImage.label}`}
+                                                className="size-full object-cover"
+                                            />
+                                        </motion.div>
+                                    </AnimatePresence>
+                                    <button
+                                        type="button"
+                                        onClick={() => setSelectedImageIndex(null)}
+                                        className="bg-background/85 text-foreground border-border/50 absolute top-3 right-3 inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium shadow-sm backdrop-blur-md"
+                                    >
+                                        <LayoutGrid className="size-3.5" />
+                                        All views
+                                    </button>
                                 </div>
-                            ))}
+                            ) : (
+                                <div className="scrollbar-hide flex gap-4 overflow-x-auto pb-2">
+                                    {galleryImages.map((item, idx) => (
+                                        <div
+                                            key={idx}
+                                            onClick={() => setSelectedImageIndex(idx)}
+                                            className="bg-muted aspect-3/4 w-70 shrink-0 cursor-pointer overflow-hidden rounded-xl sm:w-87.5"
+                                        >
+                                            <img
+                                                src={item.src}
+                                                alt={`${title} ${item.label}`}
+                                                className="size-full object-cover"
+                                            />
+                                        </div>
+                                    ))}
+                                </div>
+                            )}
                         </div>
+
+                        {/* Thumbnail Selector Strip Under Product Grid */}
+                        {galleryImages.length > 1 && (
+                            <div className="scrollbar-hide mt-4 flex items-start gap-3 overflow-x-auto pb-1">
+                                {galleryImages.map((item, idx) => {
+                                    const isSelected =
+                                        selectedImageIndex === idx ||
+                                        (selectedImageIndex === null && idx === 0);
+                                    return (
+                                        <button
+                                            key={idx}
+                                            type="button"
+                                            onClick={() =>
+                                                setSelectedImageIndex((prev) =>
+                                                    prev === idx ? null : idx
+                                                )
+                                            }
+                                            className="group flex shrink-0 cursor-pointer flex-col items-center gap-1.5 text-center focus:outline-none"
+                                        >
+                                            <div
+                                                className={cn(
+                                                    "bg-muted size-20 overflow-hidden rounded-xl border-2 transition-all duration-200 sm:size-22",
+                                                    isSelected
+                                                        ? "border-foreground shadow-sm"
+                                                        : "border-transparent opacity-75 group-hover:border-border group-hover:opacity-100"
+                                                )}
+                                            >
+                                                <img
+                                                    src={item.src}
+                                                    alt={`${title} ${item.label}`}
+                                                    className="size-full object-cover transition-transform duration-300 group-hover:scale-105"
+                                                />
+                                            </div>
+                                            <span
+                                                className={cn(
+                                                    "text-xs transition-colors",
+                                                    isSelected
+                                                        ? "font-medium text-foreground"
+                                                        : "text-muted-foreground group-hover:text-foreground"
+                                                )}
+                                            >
+                                                {item.label}
+                                            </span>
+                                        </button>
+                                    );
+                                })}
+                            </div>
+                        )}
                     </div>
 
                     {/* Product Details */}
@@ -271,6 +420,7 @@ export default function ProductOverview({
                             <Button
                                 className="w-full rounded-full h-12 font-medium cursor-pointer hover:bg-primary/80"
                                 size="lg"
+                                onClick={handleBuyNow}
                             >
                                 Buy at ${(discountedPrice * quantity).toFixed(2)}
                             </Button>

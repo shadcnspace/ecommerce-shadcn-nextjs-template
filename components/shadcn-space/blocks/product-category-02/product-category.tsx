@@ -59,10 +59,10 @@ const ProductCategory = () => {
 
   return (
     <section ref={sectionRef} className="bg-background py-12 md:py-20 lg:py-24">
-      <div className="mx-auto max-w-7xl px-4 md:px-8 lg:px-16">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6">
         <div className="flex h-full flex-col gap-8">
           {/* Header */}
-          <div className="flex w-full items-center justify-between">
+          <div className="flex w-full flex-wrap items-center justify-between gap-4">
             <motion.h2
               initial={{ opacity: 0, y: 10 }}
               animate={isInView ? { opacity: 1, y: 0 } : { opacity: 0, y: 10 }}
@@ -100,7 +100,7 @@ const ProductCategory = () => {
           </div>
 
           {/* Categories Horizontal Scroll */}
-          <div className="w-full overflow-x-auto xl:[scrollbar-width:none] xl:[-ms-overflow-style:none] xl:[&::-webkit-scrollbar]:hidden">
+          <div className="w-full overflow-x-auto xl:scrollbar-width:none xl:[-ms-overflow-style:none] xl:[&::-webkit-scrollbar]:hidden">
             <div className="flex gap-6">
               {categories.map((category, index) => (
                 <motion.div
@@ -128,7 +128,6 @@ const ProductCategory = () => {
                         className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110"
                       />
                     </div>
-
                     {/* Content Container */}
                     <div className="flex-1 p-6">
                       <p className="text-base font-medium text-foreground">
